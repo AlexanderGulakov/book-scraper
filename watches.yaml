@@ -393,6 +393,7 @@ books:
       - "ПЛіП III: Буря мечів"
       - "ПЛіП IV: Бенкет круків"
       - "ПЛіП V: Танок драконів"
+      - "Мартін: Лицар Семи Королівств"
       - "Букфлі"
     any: ["гра престолів", "гри престолів", "game of thrones"]
   - name: "ПЛіП II: Битва королів"
@@ -407,6 +408,11 @@ books:
   - name: "ПЛіП V: Танок драконів"
     watch: *got_watches
     any: ["танок драконів", "танок з драконами", "dance with dragons"]
+  # Не з основного циклу — окрема книжка, тож і в статистиці окремо.
+  - name: "Мартін: Лицар Семи Королівств"
+    watch: *got_watches
+    any: ["лицар семи", "лицаря семи", "межовий лицар", "таємничий лицар",
+          "knight of the seven", "hedge knight"]
   # Остання позиція циклу: сюди падає все, що підписане лише назвою циклу.
   # Стоїть НИЖЧЕ за томи — каталог бере перший збіг.
   - name: "ПЛіП: цикл"
@@ -1403,6 +1409,15 @@ watches:
       - "чвара королів"
       - "борва мечів"
       - "учта для гайвороння"
+      # «Лицар Семи Королівств» (2026-11-30) — не з основного циклу, а збірка
+      # трьох повістей про Дунка і Яйце. Назви повістей теж тут: їх друкували
+      # й окремо, і продавці інколи підписують оголошення саме ними.
+      - "лицар семи"
+      - "лицаря семи"
+      - "межовий лицар"
+      - "таємничий лицар"
+      - "knight of the seven"
+      - "hedge knight"
     exclude_keywords: &got_noise
       # Не книжки: «Гра престолів» — ще й настілка з купою доповнень.
       - "настільна"
@@ -1420,6 +1435,7 @@ watches:
       - "буря мечей"
       - "пир стервятников"
       - "танец с драконами"
+      - "рыцарь семи"
 
   - name: "ПЛіП I: Гра престолів"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B3%D1%80%D0%B0-%D0%BF%D1%80%D0%B5%D1%81%D1%82%D0%BE%D0%BB%D1%96%D0%B2/?currency=UAH&search%5Border%5D=created_at%3Adesc"
@@ -1451,6 +1467,17 @@ watches:
 
   - name: "ПЛіП V: Танок драконів"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%82%D0%B0%D0%BD%D0%BE%D0%BA-%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D1%96%D0%B2/?currency=UAH&search%5Border%5D=created_at%3Adesc"
+    max_price: *got_max
+    notify_max_price: *got_max
+    include_keywords: *got_books
+    exclude_keywords: *got_noise
+
+  # Не з основного циклу: збірка трьох повістей про Дунка і Яйце, події за
+  # сто років до «Гри престолів». Запит двослівний — «лицар семи»: решту
+  # назви продавці обрізають як завгодно, а ці два слова стоять завжди.
+  # ⚠ Видачу не заміряно.
+  - name: "Мартін: Лицар Семи Королівств"
+    url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BB%D0%B8%D1%86%D0%B0%D1%80-%D1%81%D0%B5%D0%BC%D0%B8/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *got_max
     notify_max_price: *got_max
     include_keywords: *got_books
