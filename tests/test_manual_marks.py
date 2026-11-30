@@ -324,9 +324,15 @@ def test_memory_of_messages_expires_like_the_ads_themselves():
     """Інакше мапа росла б вічно: за рік це десятки тисяч записів у одному
     документі meta."""
     import main
+    from datetime import datetime, timedelta, timezone
+
+    # ⚠ Дати рахуються ВІД СЬОГОДНІ. Зашиті тут колись були сталі рядки — і
+    # тест зеленів рівно доти, доки «свіжа» мітка не постаріла на 30 днів
+    # (упав 2026-11-30, через два місяці після написання).
+    now = datetime.now(timezone.utc)
     state = {"told": {
-        "old": {"at": "2020-01-01T00:00:00+00:00", "price": 1.0},
-        "new": {"at": "2026-09-30T00:00:00+00:00", "price": 2.0},
+        "old": {"at": (now - timedelta(days=400)).isoformat(), "price": 1.0},
+        "new": {"at": (now - timedelta(days=2)).isoformat(), "price": 2.0},
     }}
     assert main.prune_told(state, 30) == 1
     assert list(state["told"]) == ["new"]

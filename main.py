@@ -926,9 +926,38 @@ def daily_book_report(cfg: dict[str, Any], state: dict[str, Any],
 def heartbeat_due(opt: dict[str, Any], ws: dict[str, Any]) -> bool:
     """Чи час слати «живий» для цього watch'а.
 
-    `heartbeat_hours` у watch: 0 — щоразу, N — не частіше ніж раз на N годин.
-    Ключа немає (або false) — пульсу немає, поведінка як була.
+    Два способи задати розклад, і `heartbeat_at` головніший:
+
+    `heartbeat_at: "12:00"` — рівно раз на добу, о цій годині за місцевим
+    часом (`daily_report_tz`, за замовчуванням Київ). Пульс іде першим
+    проходом ПІСЛЯ вказаного часу, а не точно в нього: прогін крутиться з
+    власним інтервалом і в секунду не влучає. Якщо машина о 12:00 спала —
+    пульс прийде з першим проходом, коли вона прокинеться, того ж дня; якщо
+    вона проспала до наступної доби, вчорашній пульс не наздоганяється.
+
+    `heartbeat_hours`: 0 — щоразу, N — не частіше ніж раз на N годин. Це
+    «не частіше ніж», а не розклад: час доби плаває.
+
+    Жодного з ключів (або false) — пульсу немає, поведінка як була.
     """
+    at = opt.get("heartbeat_at")
+    if at:
+        tz = str(opt.get("daily_report_tz", "Europe/Kyiv"))
+        try:
+            hh, _, mm = str(at).partition(":")
+            hh, mm = int(hh), int(mm or 0)
+        except ValueError:
+            log.warning("heartbeat_at=%r не схоже на ГГ:ХХ — пульс вимкнено", at)
+            return False
+        now_local = analytics._to_local(datetime.now(timezone.utc), tz)
+        target = now_local.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if now_local < target:
+            return False
+        last = analytics._dt(ws.get("heartbeat_last"))
+        # Порівнюємо В МІСЦЕВОМУ часі: мітка зберігається в UTC, і пряме
+        # порівняння рядків дало б зсув на годину двічі на рік.
+        return last is None or analytics._to_local(last, tz) < target
+
     hours = opt.get("heartbeat_hours")
     if hours is None or hours is False:
         return False

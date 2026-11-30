@@ -26,7 +26,7 @@
         <!-- Мусить збігатися з interval_minutes у watches.yaml (2026-10-08:
              12 хв). Планувальник вирішує, коли запустити процес; скрипт за
              своїм interval_minutes вирішує, чи вже час працювати. -->
-        <Interval>PT12M</Interval>
+        <Interval>PT5M</Interval>
         <StopAtDurationEnd>false</StopAtDurationEnd>
       </Repetition>
     </TimeTrigger>
