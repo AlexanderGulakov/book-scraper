@@ -78,10 +78,15 @@ defaults:
   #   max_price             — до якої ціни оголошення взагалі зберігається;
   #                           усе, що дорожче, не потрапляє навіть у статистику.
   #   notify_max_price      — до якої ціни про нього ще й пишемо в Telegram.
+  #   notify_min_price      — нижня межа ВИЛКИ знахідки: дешевше за це
+  #                           оголошення лягає в базу мовчки. Разом з
+  #                           notify_max_price дає «від X до Y».
   #   notify_min_price_high — …або навпаки: дорожче за це шлемо окремим типом
   #                           повідомлення («скільки за це взагалі просять»).
+  #                           Це АБО-зв'язка з notify_max_price, а не вилка.
   # Не задано notify_max_price — поводимось як до 2026-09-22: зберегли = написали.
   notify_max_price: null
+  notify_min_price: null
   notify_min_price_high: null
 
   # Опис оголошення коштує окремий HTTP-запит, бо у видачі його немає. Вмикати
@@ -606,6 +611,10 @@ watches:
     # семитомник просять 1500-2500, і без верхньої межі комплект просто
     # проскочив би повз Telegram. Окремі книжки все одно коштують у рази менше.
     notify_max_price: &hp_notify 1600
+    # Нижня межа (2026-11-30): звичайні видання не потрібні зовсім. Цікаві
+    # або комплекти, або ілюстровані — а вони дешевшими за 550 не бувають.
+    # Усе, що дешевше, далі лягає в базу мовчки й годує статистику.
+    notify_min_price: &hp_notify_min 550
     needs_description: true
     drop_keywords: &hp_drop ["альманах",
                     "історія магії", "история волшебства", "енциклопед",
@@ -726,6 +735,7 @@ watches:
     pages: 2
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_bundle
@@ -745,6 +755,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B3%D0%B0%D1%80%D1%96-%D0%BF%D0%BE%D1%82%D0%B5%D1%80/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_any
@@ -755,6 +766,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B3%D0%B0%D1%80%D1%80%D1%96-%D0%BF%D0%BE%D1%82%D0%B5%D1%80/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_any
@@ -765,6 +777,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%84%D1%96%D0%BB%D0%BE%D1%81%D0%BE%D1%84%D1%81%D1%8C%D0%BA%D0%B8%D0%B9-%D0%BA%D0%B0%D0%BC%D1%96%D0%BD%D1%8C/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -775,6 +788,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%82%D0%B0%D1%94%D0%BC%D0%BD%D0%B0-%D0%BA%D1%96%D0%BC%D0%BD%D0%B0%D1%82%D0%B0/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -785,6 +799,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B2%27%D1%8F%D0%B7%D0%B5%D0%BD%D1%8C-%D0%B0%D0%B7%D0%BA%D0%B0%D0%B1%D0%B0%D0%BD%D1%83/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -795,6 +810,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BA%D0%B5%D0%BB%D0%B8%D1%85-%D0%B2%D0%BE%D0%B3%D0%BD%D1%8E/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -805,6 +821,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BE%D1%80%D0%B4%D0%B5%D0%BD-%D1%84%D0%B5%D0%BD%D1%96%D0%BA%D1%81%D0%B0/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -815,6 +832,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BD%D0%B0%D0%BF%D1%96%D0%B2%D0%BA%D1%80%D0%BE%D0%B2%D0%BD%D0%B8%D0%B9-%D0%BF%D1%80%D0%B8%D0%BD%D1%86/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books
@@ -825,6 +843,7 @@ watches:
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%96-%D1%80%D0%B5%D0%BB%D1%96%D0%BA%D0%B2%D1%96%D1%97/?currency=UAH&search%5Border%5D=created_at%3Adesc"
     max_price: *hp_max
     notify_max_price: *hp_notify
+    notify_min_price: *hp_notify_min
     needs_description: true
     drop_keywords: *hp_drop
     include_keywords: *hp_books

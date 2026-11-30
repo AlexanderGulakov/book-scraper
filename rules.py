@@ -359,6 +359,16 @@ def decide(*, title: str, price: float | None, watch: dict[str, Any],
 
     notify_max = _opt(entry, watch, "notify_max_price", book_key="notify_max")
     notify_high = _opt(entry, watch, "notify_min_price_high", book_key="notify_min_high")
+    # Нижня межа інтересу (2026-11-30). Не плутати з `notify_min_price_high`:
+    # той шле ДОРОГЕ окремим типом повідомлення («скільки за це просять»), і
+    # працює він АБО-зв'язкою з `notify_max_price`. А цей звужує саму вилку
+    # знахідки: нижче нього оголошення просто нецікаве.
+    #
+    # Привід — Гаррі Поттер. Звичайні видання там не потрібні зовсім,
+    # потрібні комплекти та ілюстровані, а ті не бувають дешевші за 550.
+    # Без цього ключа вибір був між «слати все до 1600» і «слати лише
+    # дороге, з позначкою маркера цінності» — а треба просто вилку.
+    notify_min = _opt(entry, watch, "notify_min_price", book_key="notify_min")
     store_max = _opt(entry, watch, "max_price", book_key="store_max")
 
     # Сумісність зі старими watch'ами: поки жодного порогу Telegram не задано,
@@ -385,8 +395,15 @@ def decide(*, title: str, price: float | None, watch: dict[str, Any],
         return Decision("store", analytics=False, reason="без ціни")
 
     if notify_max is not None and price <= float(notify_max):
-        return (Decision("notify", analytics=analytics,
-                            reason=f"ціна ≤ {float(notify_max):g}"))
+        if notify_min is None:
+            return (Decision("notify", analytics=analytics,
+                                reason=f"ціна ≤ {float(notify_max):g}"))
+        if price >= float(notify_min):
+            return (Decision("notify", analytics=analytics,
+                                reason=f"ціна {float(notify_min):g}-"
+                                       f"{float(notify_max):g}"))
+        # Дешевше за нижню межу — не знахідка, але в базу кладемо мовчки:
+        # статистика по ринку від цього не має страждати.
 
     if notify_high is not None and price >= float(notify_high):
         # Не «купувати», а «подивитись, скільки за це просять». У Telegram

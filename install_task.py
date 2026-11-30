@@ -52,9 +52,50 @@ def tail(lines: int = 15) -> str:
     return "\n".join("    " + ln for ln in content[-lines:])
 
 
+def log_is_busy() -> bool:
+    """Чи тримає лог хтось інший.
+
+    `run-bookflea.bat` дописує вивід у лог через `>>`, а cmd відкриває файл
+    так, що паралельний дозапис неможливий. Якщо в цю мить іде прогін із
+    Планувальника, редирект падає з «The process cannot access the file
+    because it is being used by another process» — і тіло .bat не виконується
+    ВЗАГАЛІ. Крок 1 бачив лише наслідок («лог не виріс») і звинувачував
+    скрипт, хоч той і не запускався. Реальний випадок 2026-11-30.
+    """
+    if not LOG.exists():
+        return False
+    try:
+        with LOG.open("a", encoding="utf-8"):
+            return False
+    except OSError:
+        return True
+
+
+def wait_for_log(seconds: int = 90) -> bool:
+    """Чекає, доки лог звільниться. Прогін Букфлі триває ~30 с."""
+    if not log_is_busy():
+        return True
+    say("    [!] Лог зайнятий — схоже, саме зараз іде прогін із Планувальника.")
+    say(f"        Чекаю до {seconds} с, доки звільниться...")
+    for _ in range(seconds // POLL_SECONDS):
+        time.sleep(POLL_SECONDS)
+        if not log_is_busy():
+            say("    [OK] Звільнився, продовжую.")
+            return True
+    say("    [X] Лог так і лишився зайнятим.")
+    say("        Це НЕ поломка скрипта. Варіанти: зачекати, доки прогін")
+    say("        завершиться, або тимчасово вимкнути завдання «Bookflea")
+    say("        watcher» у Планувальнику й запустити інсталятор знову.")
+    say("        Якщо лог тримає щось інше — редактор, tail, антивірус —")
+    say("        закрийте це.")
+    return False
+
+
 def run_directly() -> bool:
     """Крок 1: прогін без Планувальника — чи живий сам скрипт."""
     say("[1/3] Пробую прогін напряму, без Планувальника...")
+    if not wait_for_log():
+        return False
     before = log_size()
     # .bat запускаємо явно через cmd /c: CreateProcess сам по собі .bat
     # не виконує, а покладатись на це в Python 3.13+ уже не можна.
@@ -65,7 +106,11 @@ def run_directly() -> bool:
         say("        Отже не запустився навіть Python. Перевірте: py -3 --version")
         return False
     if log_size() == before:
-        say("    [X] Лог не виріс — скрипт нічого не написав.")
+        if log_is_busy():
+            say("    [X] Лог не виріс, бо його встиг зайняти інший прогін.")
+            say("        Скрипт тут ні до чого — просто повторіть запуск.")
+        else:
+            say("    [X] Лог не виріс — скрипт нічого не написав.")
         return False
     if proc.returncode != 0:
         say(f"    [!] Скрипт завершився з кодом {proc.returncode}. Кінець логу:")
