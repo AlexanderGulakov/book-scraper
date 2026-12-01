@@ -929,8 +929,15 @@ watches:
   # include лишається, бо у видачу підмішуються чужі книжки.
   - name: "Роберт Ґалбрейт (Страйк)"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B3%D0%B0%D0%BB%D0%B1%D1%80%D0%B5%D0%B9%D1%82/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: &strike_max 2000
-    notify_max_price: *strike_max
+    # ⚠ Порогів тут немає СВІДОМО (2026-12-01). Жодної межі не задано — для
+    # шару правил це «без обмежень», тобто в Telegram іде все, що пройшло
+    # фільтри заголовка й мови, байдуже за скільки. Разом з оголошеннями без
+    # ціни («договірна», обмін): перевірка на порожню ціну стоїть ПІСЛЯ гілки
+    # «меж не задано».
+    #
+    # Ціна рішення — статистика. Без `max_price` у медіану піде будь-яка
+    # випадкова цифра, і поріг «задорого» поповзе вгору. Повернути легко:
+    # max_price сюди, і решті десяти запитів теж.
     include_keywords: &strike_inc
       # прізвище в усіх написаннях, які трапляються в оголошеннях
       - "галбрейт"
@@ -964,8 +971,6 @@ watches:
   # оголошень КСД — 42 з 47 його результатів базовий запит не бачить узагалі.
   - name: "Ґалбрейт: гелбрейт"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B3%D0%B5%D0%BB%D0%B1%D1%80%D0%B5%D0%B9%D1%82/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
@@ -979,8 +984,6 @@ watches:
   # не бачить жоден із запитів за прізвищем.
   - name: "Ґалбрейт: Корморан Страйк"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BA%D0%BE%D1%80%D0%BC%D0%BE%D1%80%D0%B0%D0%BD-%D1%81%D1%82%D1%80%D0%B0%D0%B9%D0%BA/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
@@ -1001,22 +1004,16 @@ watches:
   # свіжа — оголошення без автора тут питання часу.
   - name: "Ґалбрейт: Кувала зозуля"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BA%D1%83%D0%B2%D0%B0%D0%BB%D0%B0-%D0%B7%D0%BE%D0%B7%D1%83%D0%BB%D1%8F/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Шовкопряд"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%88%D0%BE%D0%B2%D0%BA%D0%BE%D0%BF%D1%80%D1%8F%D0%B4/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Кар'єра лиходія"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BA%D0%B0%D1%80%27%D1%94%D1%80%D0%B0-%D0%BB%D0%B8%D1%85%D0%BE%D0%B4%D1%96%D1%8F/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
@@ -1025,36 +1022,26 @@ watches:
   # темі тут приблизно третина; решту знімає include.
   - name: "Ґалбрейт: Убивчий білий"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%83%D0%B1%D0%B8%D0%B2%D1%87%D0%B8%D0%B9-%D0%B1%D1%96%D0%BB%D0%B8%D0%B9/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Бентежна кров"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%B1%D0%B5%D0%BD%D1%82%D0%B5%D0%B6%D0%BD%D0%B0-%D0%BA%D1%80%D0%BE%D0%B2/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Чорнильно-чорне серце"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%87%D0%BE%D1%80%D0%BD%D0%B8%D0%BB%D1%8C%D0%BD%D0%BE-%D1%87%D0%BE%D1%80%D0%BD%D0%B5-%D1%81%D0%B5%D1%80%D1%86%D0%B5/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Стрімка могила"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D1%81%D1%82%D1%80%D1%96%D0%BC%D0%BA%D0%B0-%D0%BC%D0%BE%D0%B3%D0%B8%D0%BB%D0%B0/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
   - name: "Ґалбрейт: Людина з клеймом"
     url: "https://www.olx.ua/uk/hobbi-otdyh-i-sport/knigi-zhurnaly/q-%D0%BB%D1%8E%D0%B4%D0%B8%D0%BD%D0%B0-%D0%B7-%D0%BA%D0%BB%D0%B5%D0%B9%D0%BC%D0%BE%D0%BC/?currency=UAH&search%5Border%5D=created_at%3Adesc"
-    max_price: *strike_max
-    notify_max_price: *strike_max
     include_keywords: *strike_inc
     exclude_keywords: *strike_noise
 
