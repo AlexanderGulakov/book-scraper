@@ -1574,7 +1574,56 @@ def run(cfg: dict[str, Any], state: dict[str, Any], *, dry_run: bool,
     return messages, errors
 
 
-def explain_ad(cfg: dict[str, Any], url: str) -> int:
+def explain_state(store: Any, ad_id: str) -> None:
+    """Що про це оголошення вже знає БАЗА — і чи не тому воно й мовчало.
+
+    Навіщо. Решта `--explain` перевіряє фільтри й видачу, тобто відповідає на
+    питання «чи взяли б ми його зараз». Але найчастіша причина тиші — не
+    фільтр, а пам'ять: про оголошення вже писали, і `told_before()` не дає
+    написати вдруге НІКОЛИ (пошуки навмисне перетинаються, і без цього те
+    саме оголошення приходило б з кожного). Зовні це не відрізнити від
+    зламаного скрапера — рівно це питання й привело сюди 2026-12-01.
+
+    Стан тут лише читається.
+    """
+    try:
+        state = store.load()
+        ensure_sold(store, state)
+    except Exception as exc:  # noqa: BLE001 — без бази решта `--explain` жива
+        log.warning("Стан прочитати не вдалось (%s) — показую лише фільтри", exc)
+        return
+
+    told = (state.get("told") or {}).get(str(ad_id))
+    if told:
+        log.info("📑 У базі: про це оголошення ВЖЕ писали — %s, ціна %s.",
+                 told.get("at"), told.get("price"))
+        log.info("   Повторно воно не піде: про здешевлення напишемо, про саме "
+                 "оголошення — ні. Саме це найчастіше й виглядає як «не прийшло».")
+    else:
+        log.info("📑 У базі: сповіщень про це оголошення не було.")
+
+    mark = (state.get("manual_ru") or {}).get(str(ad_id))
+    if mark:
+        log.info("✋ Викреслене вручну: %s", mark)
+
+    where = [(k, (ws.get("ads") or {}).get(str(ad_id)))
+             for k, ws in (state.get("watches") or {}).items()
+             if str(ad_id) in (ws.get("ads") or {})]
+    if where:
+        for key, rec in where:
+            log.info("   у watch'і «%s»: ціна %s, бачили %s%s", key,
+                     rec.get("price"), rec.get("seen"),
+                     ", зникло з видачі" if rec.get("miss") else "")
+    else:
+        log.info("   У жодному watch'і його в базі немає — тобто у видачі ми "
+                 "його ще не зустрічали.")
+    sold = [r for r in (state.get("sold") or []) if str(r.get("id")) == str(ad_id)]
+    for r in sold:
+        log.info("   в історії знятих: %s, ціна %s", r.get("gone"), r.get("price"))
+    log.info("")
+
+
+def explain_ad(cfg: dict[str, Any], url: str, store: Any = None) -> int:
     """Прогнати одне оголошення крізь усі watch'і й сказати, що з ним сталось.
 
     Навіщо. «Чомусь не прийшло» — найчастіше питання до цього скрапера, і
@@ -1621,6 +1670,8 @@ def explain_ad(cfg: dict[str, Any], url: str) -> int:
              ad.price_text, ad.created_time, raw.get("status"))
     log.info("Опис: %s", (desc or "(не вдалось дістати)")[:200])
     log.info("")
+    if store is not None:
+        explain_state(store, ad.id)
 
     hit = False
     accepted: list[tuple[str, dict[str, Any]]] = []
@@ -2080,7 +2131,20 @@ def main() -> int:
         return 0
 
     if args.explain:
-        return explain_ad(cfg, args.explain)
+        # Стан відкриваємо, але лише для читання: `--explain` мусить лишатись
+        # командою, яку безпечно запускати будь-коли, зокрема паралельно з
+        # бойовим прогоном.
+        try:
+            store = storage.open_store(state_path=args.state, mode=args.storage,
+                                       uri=args.mongo_uri, db_name=args.mongo_db)
+        except SystemExit:
+            log.warning("Без бази: покажу лише фільтри й видачу.")
+            store = None
+        try:
+            return explain_ad(cfg, args.explain, store=store)
+        finally:
+            if store is not None:
+                store.close()
 
     if args.find_chat:
         try:
