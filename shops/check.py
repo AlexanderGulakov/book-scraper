@@ -28,6 +28,9 @@ STATUS = {"InStock": "є", "LimitedAvailability": "є", "PreOrder": "перед�
           "BackOrder": "очікується", "OutOfStock": "немає", "SoldOut": "немає", "Discontinued": "немає"}
 ICON = {"є": "🟢", "передзамовлення": "🟡", "очікується": "🟡", "немає": "🔴"}
 LIMIT = 3800
+# Ці книгарні не відповідають на запити з GitHub Actions, тож їх перевіряє ноутбук (run-bookflea.bat).
+HOME_ONLY = {"readeat"}
+STAMP = os.path.join(HERE, "data", "last_run.txt")
 
 def read_page(shop, text):
     """(статус або None, ціна або None) зі сторінки товару."""
@@ -120,7 +123,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--local", action="store_true", help="посилання з data/, без бази (лише з --dry-run)")
     ap.add_argument("--shop", action="append")
+    ap.add_argument("--once-a-day", action="store_true", help="нічого не робити, якщо сьогодні вже перевіряли")
     args = ap.parse_args()
+    today = datetime.now().date().isoformat()
+    if args.once_a_day and os.path.exists(STAMP) and open(STAMP).read() == today:
+        return
+    skip = HOME_ONLY if os.environ.get("GITHUB_ACTIONS") and not args.shop else set()
     if args.local and not args.dry_run:
         ap.error("--local працює лише з --dry-run")
 
@@ -133,7 +141,7 @@ def main():
         links = list(coll.find())
     groups = defaultdict(list)
     for link in links:
-        if not args.shop or link["shop"] in args.shop:
+        if link["shop"] not in skip and (not args.shop or link["shop"] in args.shop):
             groups[link["shop"]].append(link)
     if not groups:
         sys.exit("Немає жодного посилання: спершу shops/sync.py")
@@ -172,6 +180,9 @@ def main():
         time.sleep(1)
     if failed:
         sys.exit(f"не надіслано повідомлень: {failed}; ці зміни спробуємо наступного разу")
+    if args.once_a_day:
+        os.makedirs(os.path.dirname(STAMP), exist_ok=True)
+        open(STAMP, "w").write(today)
 
 if __name__ == "__main__":
     main()

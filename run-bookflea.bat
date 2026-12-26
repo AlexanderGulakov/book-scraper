@@ -45,3 +45,6 @@ rem                   quietly starting a second, local state file.
 %PY% main.py --only bookflea --no-reports --storage mongo >> "logs\bookflea.log" 2>&1
 
 echo --- %date% %time% exit=%errorlevel% >> "logs\bookflea.log"
+
+rem Bookshops that refuse GitHub Actions are checked here, once a day.
+if exist shops\check.py %PY% shops\check.py --shop readeat --once-a-day >> "logs\bookflea.log" 2>&1
