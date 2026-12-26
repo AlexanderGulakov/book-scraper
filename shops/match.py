@@ -152,7 +152,7 @@ def run_shop(shop, books, end):
     with open(cache_path, "a", encoding="utf-8") as out:
         for book, cands in zip(books, candidates(books, urls)):
             best = None
-            for url in (u for u in cands if not re.search(r"ebook|audiobook", u)):
+            for url in (u for u in cands if not re.search(r"ebook|audiobook|ksd\.ua/product/.*-e$", u)):
                 if url not in cache:
                     if time.time() > end or errors >= 8:
                         pending += 1; break
