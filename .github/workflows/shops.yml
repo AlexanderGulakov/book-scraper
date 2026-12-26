@@ -1,0 +1,34 @@
+name: Bookshops availability
+
+on:
+  workflow_dispatch:   # раз на добу смикає cron-job.org, як і OLX
+    inputs:
+      mode:
+        type: choice
+        default: normal
+        options: [normal, dry-run]
+
+concurrency:
+  group: shops-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python shops/check.py ${{ inputs.mode == 'dry-run' && '--dry-run' || '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: ${{ vars.MONGODB_DB || 'olx_watcher' }}

@@ -7,3 +7,6 @@ venv/
 !tests/*.html
 state.local.json
 logs/
+
+# список книг і кеш карт сайтів: репозиторій публічний
+shops/data/
